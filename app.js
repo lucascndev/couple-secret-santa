@@ -10,6 +10,52 @@ const coupleByName = new Map(
   couples.flatMap((couple, index) => couple.map((name) => [name, index])),
 );
 
+// Keep these IDs stable so copied links work across browsers and deployments.
+const invitationIds = {
+  Sarah: {
+    Michelle: "i-6892171ef26728ac",
+    Julien: "i-ab1e0ff9832ad986",
+    Maria: "i-707406b63de4b0f9",
+    Manuel: "i-28dabbe19aff22cb",
+  },
+  Lucas: {
+    Michelle: "i-ef40d1444329a55f",
+    Julien: "i-565a8a0152b11d46",
+    Maria: "i-065909b636c421fc",
+    Manuel: "i-3f70ed92af62ad0b",
+  },
+  Michelle: {
+    Sarah: "i-7ff7ca42a5c85706",
+    Lucas: "i-4fe7bc45b1dfe724",
+    Maria: "i-286d9c692d1511ee",
+    Manuel: "i-f9095d9967ca0110",
+  },
+  Julien: {
+    Sarah: "i-298bd6adbf34f1df",
+    Lucas: "i-b39171968268b5fc",
+    Maria: "i-bd3ce683b5e4aee7",
+    Manuel: "i-f19f8b513b7aef5a",
+  },
+  Maria: {
+    Sarah: "i-a378f354f370d879",
+    Lucas: "i-d3959ce4ebf22da9",
+    Michelle: "i-cd4bb9de7684ce54",
+    Julien: "i-0c94c2822b78d774",
+  },
+  Manuel: {
+    Sarah: "i-5d705a1cb8731e45",
+    Lucas: "i-5b367b25989f96ac",
+    Michelle: "i-299006a2f4e48048",
+    Julien: "i-5466fdeb217bf0d5",
+  },
+};
+
+const invitationById = new Map(
+  Object.entries(invitationIds).flatMap(([giver, receivers]) =>
+    Object.entries(receivers).map(([receiver, id]) => [id, { giver, receiver }]),
+  ),
+);
+
 const drawView = document.querySelector("#draw-view");
 const drawIntro = document.querySelector("#draw-intro");
 const drawButton = document.querySelector("#draw-button");
@@ -89,20 +135,29 @@ function baseUrl() {
 
 function invitationUrl(giver, receiver) {
   const url = baseUrl();
-  url.hash = `${encodeURIComponent(giver)}/${encodeURIComponent(receiver)}`;
+  url.hash = invitationIds[giver][receiver];
   return url.href;
 }
 
 function readInvitation() {
+  const fragment = window.location.hash.slice(1);
+  const match = invitationById.get(fragment);
+  if (match) return { ...match };
+
+  // An old link still reveals the same assignment. Replace its visible URL
+  // without reloading the page or changing the history entry.
+  let names;
   try {
-    const names = window.location.hash.slice(1).split("/").map(decodeURIComponent);
-    if (names.length === 2 && isAllowed(...names)) {
-      return { giver: names[0], receiver: names[1] };
-    }
+    names = fragment.split("/").map(decodeURIComponent);
   } catch {
-    // An incomplete percent-encoding is an invalid invitation too.
+    return null;
   }
-  return null;
+
+  const [giver, receiver] = names;
+  if (names.length !== 2 || !isAllowed(giver, receiver)) return null;
+
+  history.replaceState(history.state, "", `#${invitationIds[giver][receiver]}`);
+  return { giver, receiver };
 }
 
 async function writeClipboard(text) {
