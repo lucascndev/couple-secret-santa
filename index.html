@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr" data-type="software" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secret Santa</title>
+  <meta name="description" content="Un tirage de Noël entre trois couples, avec un lien individuel pour chaque personne.">
+  <meta name="theme-color" content="#f6efe0">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Secret Santa">
+  <meta property="og:description" content="Le tirage de votre échange de cadeaux de Noël.">
+  <meta property="og:image" content="assets/carte-de-noel.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/etoile.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="masthead wrap">
+      <a class="skip-link" href="#contenu">Aller au contenu</a>
+      <div class="wordmark"><span class="star" aria-hidden="true"></span> Secret Santa</div>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <section class="draw-view hero" id="draw-view" aria-labelledby="draw-title">
+      <div class="draw-layout wrap">
+        <div class="draw-spread hero-text">
+          <div class="draw-content">
+            <h1 id="draw-title">Secret Santa</h1>
+            <p class="intro" id="draw-intro">Chacun offre et reçoit un cadeau. Le tirage se fait entre personnes de couples différents.</p>
+
+            <div id="couples">
+              <p class="section-label" id="couples-label">3 couples</p>
+              <ul class="couples" aria-labelledby="couples-label">
+                <li><span>Sarah</span><span class="amp">&amp;</span><span>Lucas</span></li>
+                <li><span>Michelle</span><span class="amp">&amp;</span><span>Julien</span></li>
+                <li><span>Maria</span><span class="amp">&amp;</span><span>Manuel</span></li>
+              </ul>
+            </div>
+
+            <button class="button button-primary draw-button" type="button" id="draw-button">Lancer le tirage</button>
+
+            <div class="results" id="results" hidden>
+              <h2 class="section-label" id="results-title" tabindex="-1">Les liens individuels</h2>
+              <p class="results-help">Envoie chaque lien séparément sur WhatsApp.</p>
+              <div class="copy-buttons" id="copy-buttons"></div>
+              <button class="button button-text" type="button" id="redraw-button">Refaire le tirage</button>
+            </div>
+            <p class="storage-notice" id="storage-notice" role="status" hidden></p>
+            <noscript><p>Active JavaScript dans ton navigateur pour lancer le tirage ou ouvrir une invitation.</p></noscript>
+          </div>
+
+          <figure class="print">
+            <img src="assets/carte-de-noel.webp" alt="" width="960" height="960" fetchpriority="high">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="invitation-view" id="invitation-view" aria-labelledby="invitation-title" hidden>
+      <div class="invitation-paper wrap">
+        <div class="invitation-layout">
+          <h1 id="invitation-title" tabindex="-1"></h1>
+          <div class="envelope-stage" id="envelope-stage">
+            <span class="stage-star star" aria-hidden="true"></span>
+            <span class="stage-star star" aria-hidden="true"></span>
+            <div class="envelope">
+              <div class="envelope-back" aria-hidden="true"></div>
+              <div class="letter-slot">
+                <p class="letter" id="letter" tabindex="-1" hidden>
+                  <span>Tu offres un cadeau à</span> <strong id="recipient"></strong>
+                </p>
+              </div>
+              <div class="envelope-front" aria-hidden="true"></div>
+              <div class="envelope-flap" aria-hidden="true"><span class="seal"><span class="star"></span></span></div>
+            </div>
+          </div>
+          <div class="invite-actions">
+            <button class="button button-primary" type="button" id="reveal-button">Révéler mon tirage</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="invalid-view" id="invalid-view" aria-labelledby="invalid-title" hidden>
+      <div class="invitation-layout wrap">
+        <h1 id="invalid-title" tabindex="-1">Lien d’invitation invalide</h1>
+        <p>Vérifie que le lien est complet ou demande à la personne qui organise le tirage de te le renvoyer.</p>
+        <a class="button button-primary" href="./">Retour au tirage</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="confirm-dialog" id="redraw-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-detail">
+    <form method="dialog">
+      <h2 id="confirm-title">Refaire le tirage ?</h2>
+      <p id="confirm-detail">Les anciens liens révéleront toujours les anciennes attributions. Envoie les nouveaux liens après avoir refait le tirage.</p>
+      <div class="dialog-actions">
+        <button class="button button-outline" value="cancel" autofocus>Annuler</button>
+        <button class="button button-primary" value="confirm">Refaire le tirage</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="copy-status" role="status"></div>
+</body>
+</html>
